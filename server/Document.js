@@ -1,4 +1,3 @@
-// server/Document.js
 const mongoose = require('mongoose');
 
 const DocumentSchema = new mongoose.Schema({
@@ -8,13 +7,33 @@ const DocumentSchema = new mongoose.Schema({
   carrera: { type: String, required: true },
   palabrasClave: { type: [String], index: true },
   fecha: { type: Date, default: Date.now },
-  archivoUrl: { type: String, required: true },
   tipo: {
     type: String,
-    enum: ['Tesis', 'Artículo', 'Reporte Técnico', 'Libro', 'Otro'],
+    enum: [
+      'Tesis',
+      'Artículo',
+      'Artículo Científico',
+      'Reporte Técnico',
+      'Residencia Profesional',
+      'Proyecto',
+      'Libro',
+      'Otro'
+    ],
     default: 'Tesis'
   },
-  // --- Nuevos campos ---
+  videoUrls: { type: [String], default: [] },
+  // --- CAMBIOS IMPORTANTES AQUÍ ---
+  pdfData: { type: Buffer },         // Archivo principal (legacy / primer PDF)
+  pdfContentType: { type: String },  // Tipo del archivo principal
+  archivoUrl: { type: String },      // URL del primer archivo (compatibilidad)
+  // NUEVO: soportar múltiples PDFs adjuntos
+  pdfFiles: [{
+    data: { type: Buffer },
+    contentType: { type: String },
+    name: { type: String }
+  }],
+  // --------------------------------
+  
   status: {
     type: String,
     enum: ['pendiente', 'aprobado', 'rechazado'],
@@ -28,7 +47,6 @@ const DocumentSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// índice para búsquedas
 DocumentSchema.index({ titulo: 'text', resumen: 'text', palabrasClave: 'text' });
 
 module.exports = mongoose.model('Document', DocumentSchema);
